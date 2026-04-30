@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produkcija Report 2025 & 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0a0f0d; --bg2: #111a15; --card: #1a2a1f;
+    --border: rgba(29,158,117,0.15); --border2: rgba(29,158,117,0.3);
+    --green: #1D9E75; --green-light: #5DCAA5; --green-pale: rgba(29,158,117,0.08);
+    --blue: #378ADD; --blue-light: #85B7EB;
+    --purple: #7F77DD; --amber: #BA7517;
+    --text: #e8f0eb; --text2: #8aab95; --text3: #4a6b55; --accent: #00ff9d;
+    --rb: #E8A020; --rb-light: #F5C870; --rb-pale: rgba(232,160,32,0.08);
+    --y26: #7F77DD; --y26-light: #B0AAEE; --y26-pale: rgba(127,119,221,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+  /* NAV TABS */
+  .nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 48px; display: flex; gap: 4px; }
+  .nav-tab { padding: 16px 20px; font-size: 12px; font-weight: 500; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; letter-spacing: 0.05em; text-transform: uppercase; }
+  .nav-tab:hover { color: var(--text2); }
+  .nav-tab.active { color: var(--green-light); border-bottom-color: var(--green); }
+  .nav-tab.active.y26 { color: var(--y26-light); border-bottom-color: var(--y26); }
+  .nav-tab.active.cmp { color: var(--rb-light); border-bottom-color: var(--rb); }
+
+  .header { background: var(--bg2); padding: 28px 48px 24px; display: flex; align-items: flex-end; justify-content: space-between; position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; top: -60px; right: -60px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(29,158,117,0.1) 0%, transparent 70%); pointer-events: none; }
+  .header-left h1 { font-family: 'DM Serif Display', serif; font-size: 36px; font-weight: 400; color: var(--text); line-height: 1.1; }
+  .header-left h1 span { color: var(--green); }
+  .header-left h1 span.y26 { color: var(--y26-light); }
+  .header-left h1 span.cmp { color: var(--rb-light); }
+  .header-left p { font-size: 12px; color: var(--text2); margin-top: 6px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .header-right { text-align: right; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+  .header-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; padding: 5px 12px; font-size: 11px; margin-top: 6px; }
+  .badge-25 { background: var(--green-pale); border: 1px solid var(--border2); color: var(--green-light); }
+  .badge-26 { background: var(--y26-pale); border: 1px solid rgba(127,119,221,0.3); color: var(--y26-light); }
+  .badge-cmp { background: var(--rb-pale); border: 1px solid rgba(232,160,32,0.3); color: var(--rb-light); }
+  .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; animation: pulse 2s infinite; }
+  .badge-25::before { background: var(--accent); }
+  .badge-26::before { background: var(--y26-light); }
+  .badge-cmp::before { background: var(--rb-light); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .page { display: none; }
+  .page.active { display: block; }
+  .main { padding: 32px 48px; max-width: 1400px; margin: 0 auto; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; position: relative; overflow: hidden; transition: border-color 0.2s; }
+  .kpi:hover { border-color: var(--border2); }
+  .kpi.hl-green { border-color: rgba(29,158,117,0.4); background: linear-gradient(135deg,#1a2a1f,#1d3325); }
+  .kpi.hl-purple { border-color: rgba(127,119,221,0.4); background: linear-gradient(135deg,#1a1a2a,#1d1d35); }
+  .kpi.hl-amber { border-color: rgba(232,160,32,0.4); background: linear-gradient(135deg,#1a2a1f,#2a2010); }
+  .kpi-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .kpi-value { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); line-height: 1; }
+  .kpi.hl-green .kpi-value { color: var(--green-light); }
+  .kpi.hl-purple .kpi-value { color: var(--y26-light); }
+  .kpi.hl-amber .kpi-value { color: var(--rb-light); }
+  .kpi-sub { font-size: 10px; color: var(--text3); margin-top: 5px; }
+
+  .section-title { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .section-title.purple { color: var(--y26); }
+  .section-title.purple::after { background: rgba(127,119,221,0.2); }
+  .section-title.amber { color: var(--rb); }
+  .section-title.amber::after { background: rgba(232,160,32,0.2); }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+  .card.purple-card { border-color: rgba(127,119,221,0.2); background: linear-gradient(135deg,#1a1a2a,#1d1d2a); }
+  .card.amber-card { border-color: rgba(232,160,32,0.2); background: linear-gradient(135deg,#1a2a1f,#1e1e12); }
+  .card-title { font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 16px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .bar-lbl { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text2); width: 56px; flex-shrink: 0; text-align: right; }
+  .bar-track { flex: 1; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .bar-val { font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500; color: var(--text); min-width: 52px; }
+
+  .owner-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .owner-item:last-child { border-bottom: none; }
+  .owner-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+  .owner-name { font-size: 12px; font-weight: 500; color: var(--text); }
+  .owner-cnt { font-size: 10px; color: var(--text3); margin-left: auto; font-family: 'DM Mono', monospace; }
+  .owner-bar { height: 4px; border-radius: 2px; margin-bottom: 6px; }
+  .owner-stats { display: flex; gap: 14px; }
+  .stat { font-size: 10px; }
+  .stat .val { font-family: 'DM Mono', monospace; font-weight: 500; }
+  .stat .lbl { color: var(--text3); }
+
+  .ag-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .ag-row:last-child { border-bottom: none; }
+  .ag-rank { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text3); width: 18px; flex-shrink: 0; }
+  .ag-name { font-size: 11px; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ag-cnt { font-size: 9px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .ag-bars { display: flex; flex-direction: column; gap: 3px; width: 90px; flex-shrink: 0; }
+  .ag-track { height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; }
+  .ag-fill { height: 100%; border-radius: 2px; }
+  .ag-vals { display: flex; flex-direction: column; gap: 1px; width: 52px; flex-shrink: 0; text-align: right; }
+  .ag-v { font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 500; }
+  .ag-pct { font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500; width: 40px; flex-shrink: 0; text-align: right; }
+
+  .legend { display: flex; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text2); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th { text-align: left; padding: 7px 10px; font-size: 9px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid var(--border); }
+  td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(29,158,117,0.03); }
+  .num { text-align: right; font-family: 'DM Mono', monospace; }
+  .ruc-g { color: #5DCAA5 !important; font-weight: 500; }
+  .ruc-p { color: #B0AAEE !important; font-weight: 500; }
+  .val-b { color: #85B7EB !important; }
+  .yr24 td { color: var(--text3); }
+  .divider td { font-size: 9px; font-weight: 600; letter-spacing: 0.1em; padding: 3px 10px; }
+  .div-green td { background: rgba(29,158,117,0.05); color: var(--green); }
+  .div-purple td { background: rgba(127,119,221,0.05); color: var(--y26); }
+
+  /* Comparison specific */
+  .cmp-row { display: grid; grid-template-columns: 100px 1fr 80px 1fr 80px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .cmp-row:last-child { border-bottom: none; }
+  .cmp-month { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2); text-align: center; }
+  .cmp-bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .cmp-bar-wrap.left { flex-direction: row-reverse; }
+  .cmp-val { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .cmp-track { flex: 1; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+  .cmp-fill-25 { height: 100%; border-radius: 4px; background: var(--green); float: right; }
+  .cmp-fill-26 { height: 100%; border-radius: 4px; background: var(--y26); }
+  .delta { font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500; }
+  .delta.up { color: #5DCAA5; }
+  .delta.down { color: #D4537E; }
+
+  .footer { padding: 20px 48px; border-top: 1px solid var(--border); text-align: center; font-size: 10px; color: var(--text3); }
+
+  @media print {
+    body { background: #fff !important; color: #111 !important; }
+    .nav { display: none !important; }
+    .page { display: block !important; }
+    .header { background: #fff !important; border-bottom: 1px solid #ddd !important; }
+    .header-left h1 { color: #111 !important; }
+    .header-left h1 span { color: #1D9E75 !important; }
+    .header-left p { color: #555 !important; }
+    .header-right { display: none !important; }
+    .card, .kpi { background: #f9f9f9 !important; border-color: #ddd !important; }
+    .card.purple-card, .card.amber-card { background: #f5f5f5 !important; border-color: #ccc !important; }
+    .kpi.hl-green { background: #e8f7f1 !important; }
+    .kpi.hl-purple { background: #eeecfb !important; }
+    .kpi.hl-amber { background: #fdf3e3 !important; }
+    .kpi-value { color: #111 !important; }
+    .kpi-label { color: #555 !important; }
+    .kpi-sub { color: #777 !important; }
+    .card-title { color: #333 !important; }
+    .section-title { color: #555 !important; }
+    .section-title::after { background: #ddd !important; }
+    .bar-lbl, .bar-val { color: #333 !important; }
+    .bar-track { background: #e0e0e0 !important; }
+    .owner-name { color: #111 !important; }
+    .owner-cnt { color: #777 !important; }
+    .ag-name { color: #111 !important; }
+    .ag-rank { color: #777 !important; }
+    td, th { color: #111 !important; border-color: #ddd !important; }
+    .ruc-g { color: #0a7a52 !important; }
+    .ruc-p { color: #4a44a0 !important; }
+    .val-b { color: #1a5fa0 !important; }
+    .footer { color: #777 !important; border-color: #ddd !important; }
+    .two-col { grid-template-columns: 1fr 1fr !important; }
+    .main { padding: 20px !important; }
+    .header { padding: 20px !important; }
+    canvas { max-height: 200px !important; }
+  }
+  @media print {
+    .page { page-break-after: always; }
+    .page:last-child { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav" style="justify-content:space-between;align-items:center">
+  <div style="display:flex">
+  <div class="nav-tab active" onclick="showPage('p25',this)">Travel Year 2025</div>
+  <div class="nav-tab" onclick="showPage('p26',this)">Travel Year 2026</div>
+  <div class="nav-tab" onclick="showPage('pcmp',this)">2025 vs 2026</div>
+  <div class="nav-tab" onclick="showPage('prb',this)">Roundabout</div>
+  </div>
+  <button onclick="window.print()" style="margin:8px 0;padding:8px 16px;background:rgba(29,158,117,0.15);border:1px solid rgba(29,158,117,0.3);border-radius:8px;color:#5DCAA5;font-size:11px;font-weight:500;cursor:pointer;font-family:DM Sans,sans-serif;letter-spacing:0.05em">⬇ Print / Save PDF</button>
+</div>
+
+<!-- ==================== PAGE 2025 ==================== -->
+<div id="p25" class="page active">
+  <div class="header">
+    <div class="header-left">
+      <h1>Travel Year <span>2025</span></h1>
+      <p>207 deals · RUC & Deal Value Analytics</p>
+    </div>
+    <div class="header-right">
+      <div id="date-25"></div>
+      <div class="header-badge badge badge-25">207 deals · Aug 24 → Nov 25</div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="kpi-grid">
+      <div class="kpi hl-green"><div class="kpi-label">RUC ukupno</div><div class="kpi-value">112.192€</div><div class="kpi-sub">bez PDV-a · primary metric</div></div>
+      <div class="kpi"><div class="kpi-label">Deal Value</div><div class="kpi-value">564.670€</div><div class="kpi-sub">ukupno zatvoreno</div></div>
+      <div class="kpi"><div class="kpi-label">Ukupno deala</div><div class="kpi-value">207</div><div class="kpi-sub">Travel year 2025</div></div>
+      <div class="kpi"><div class="kpi-label">RUC marža</div><div class="kpi-value">19,9%</div><div class="kpi-sub">542€ avg po dealu</div></div>
+    </div>
+    <div class="section-title">Kumulativni rast · YTD</div>
+    <div class="card">
+      <div class="card-title">Kumulativni RUC i Deal Value — po Closed datumu</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#1D9E75"></div>Cumulative RUC</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#378ADD;opacity:0.6"></div>Cumulative Deal Value</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#4a6b55"></div>2024 closed</div>
+      </div>
+      <div style="position:relative;height:280px"><canvas id="ytd25"></canvas></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><div class="card-title">RUC po Closed miesecu</div><div id="ruc25-bars"></div></div>
+      <div class="card"><div class="card-title">Broj deala po Closed miesecu</div><div id="cnt25-bars"></div></div>
+    </div>
+    <div class="section-title">By Owner</div>
+    <div class="two-col">
+      <div class="card"><div class="card-title">Po vlasniku — rangirano po RUC-u</div><div id="owner25-list"></div></div>
+      <div class="card" style="display:flex;flex-direction:column">
+        <div class="card-title">RUC split by owner</div>
+        <div style="flex:1;position:relative;min-height:180px"><canvas id="donut25"></canvas></div>
+        <div class="legend" style="margin-top:12px;justify-content:center" id="donut25-leg"></div>
+      </div>
+    </div>
+    <div class="section-title">By Agency</div>
+    <div class="card">
+      <div class="card-title">Agencije rangirane po RUC-u</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#1D9E75"></div>RUC</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#378ADD"></div>Deal Value</div>
+      </div>
+      <div id="ag25-list"></div>
+    </div>
+    <div class="section-title">Travel Pipeline</div>
+    <div class="card"><div class="card-title">Broj deala po Travel Start miesecu</div><div id="travel25-bars"></div></div>
+    <div class="section-title">Detailed Table</div>
+    <div class="card">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Closed Month</th><th class="num">Deals</th><th class="num">RUC</th><th class="num">Deal Value</th><th class="num">YTD Deals</th><th class="num">YTD RUC</th><th class="num">YTD Value</th><th class="num">Margin</th></tr></thead>
+        <tbody id="tbl25"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 2026 ==================== -->
+<div id="p26" class="page">
+  <div class="header">
+    <div class="header-left">
+      <h1>Travel Year <span class="y26">2026</span></h1>
+      <p>93 deals · RUC & Deal Value Analytics · In progress</p>
+    </div>
+    <div class="header-right">
+      <div id="date-26"></div>
+      <div class="header-badge badge badge-26">93 deals · Aug 25 → Apr 26 · ongoing</div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="kpi-grid">
+      <div class="kpi hl-purple"><div class="kpi-label">RUC ukupno</div><div class="kpi-value">49.055€</div><div class="kpi-sub">bez PDV-a · in progress</div></div>
+      <div class="kpi"><div class="kpi-label">Deal Value</div><div class="kpi-value">297.389€</div><div class="kpi-sub">ukupno zatvoreno</div></div>
+      <div class="kpi"><div class="kpi-label">Ukupno deala</div><div class="kpi-value">93</div><div class="kpi-sub">Travel year 2026 · raste</div></div>
+      <div class="kpi"><div class="kpi-label">RUC marža</div><div class="kpi-value">16,5%</div><div class="kpi-sub">527€ avg po dealu</div></div>
+    </div>
+    <div class="section-title purple">Kumulativni rast · YTD 2026</div>
+    <div class="card purple-card">
+      <div class="card-title">Kumulativni RUC i Deal Value — po Closed datumu</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#7F77DD"></div>Cumulative RUC</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#85B7EB;opacity:0.6"></div>Cumulative Deal Value</div>
+      </div>
+      <div style="position:relative;height:260px"><canvas id="ytd26"></canvas></div>
+    </div>
+    <div class="two-col">
+      <div class="card purple-card"><div class="card-title">RUC po Closed miesecu</div><div id="ruc26-bars"></div></div>
+      <div class="card purple-card"><div class="card-title">Broj deala po Closed miesecu</div><div id="cnt26-bars"></div></div>
+    </div>
+    <div class="section-title purple">By Owner</div>
+    <div class="two-col">
+      <div class="card purple-card"><div class="card-title">Po vlasniku — rangirano po RUC-u</div><div id="owner26-list"></div></div>
+      <div class="card purple-card" style="display:flex;flex-direction:column">
+        <div class="card-title">RUC split by owner</div>
+        <div style="flex:1;position:relative;min-height:180px"><canvas id="donut26"></canvas></div>
+        <div class="legend" style="margin-top:12px;justify-content:center" id="donut26-leg"></div>
+      </div>
+    </div>
+    <div class="section-title purple">By Agency</div>
+    <div class="card purple-card">
+      <div class="card-title">Agencije rangirane po RUC-u</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#7F77DD"></div>RUC</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#378ADD"></div>Deal Value</div>
+      </div>
+      <div id="ag26-list"></div>
+    </div>
+    <div class="section-title purple">Travel Pipeline 2026</div>
+    <div class="card purple-card"><div class="card-title">Broj deala po Travel Start miesecu</div><div id="travel26-bars"></div></div>
+    <div class="section-title purple">Created Date · Pipeline growth</div>
+    <div class="card purple-card">
+      <div class="card-title">Kada su deali kreirani — miesečni prirast i kumulativ</div>
+      <div style="position:relative;height:220px"><canvas id="created26"></canvas></div>
+    </div>
+    <div class="section-title purple">Detailed Table</div>
+    <div class="card purple-card">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Closed Month</th><th class="num">Deals</th><th class="num">RUC</th><th class="num">Deal Value</th><th class="num">YTD Deals</th><th class="num">YTD RUC</th><th class="num">YTD Value</th><th class="num">Margin</th></tr></thead>
+        <tbody id="tbl26"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE COMPARISON ==================== -->
+<div id="pcmp" class="page">
+  <div class="header">
+    <div class="header-left">
+      <h1><span>2025</span> vs <span class="cmp">2026</span></h1>
+      <p>Usporedba Travel Yeara · RUC, Deals, Deal Value</p>
+    </div>
+    <div class="header-right">
+      <div class="header-badge badge badge-cmp">2025 zatvorena · 2026 u tijeku</div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="kpi-grid">
+      <div class="kpi hl-green"><div class="kpi-label">RUC 2025 (final)</div><div class="kpi-value">112.192€</div><div class="kpi-sub">207 deala · završena godina</div></div>
+      <div class="kpi hl-purple"><div class="kpi-label">RUC 2026 (YTD)</div><div class="kpi-value">49.055€</div><div class="kpi-sub">93 deala · još traje</div></div>
+      <div class="kpi hl-amber"><div class="kpi-label">2026 vs 2025 pace</div><div class="kpi-value">43,7%</div><div class="kpi-sub">od godišnjeg RUC-a 2025</div></div>
+      <div class="kpi"><div class="kpi-label">Deals 2026 vs 2025</div><div class="kpi-value">44,9%</div><div class="kpi-sub">93 vs 207 deala</div></div>
+    </div>
+
+    <div class="section-title amber">Kumulativni RUC — 2025 vs 2026 · isti grafikon</div>
+    <div class="card amber-card">
+      <div class="card-title">Kumulativni RUC — usporedba po miesecima (Jan = prvi miesec zatvaranja u godini)</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#1D9E75"></div>2025 (closed Jan→Nov 25)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#7F77DD"></div>2026 (closed Aug 25→Apr 26)</div>
+      </div>
+      <div style="position:relative;height:300px"><canvas id="cmp-chart"></canvas></div>
+    </div>
+
+    <div class="section-title amber">RUC head-to-head · po miesecu</div>
+    <div class="card amber-card">
+      <div class="card-title">RUC usporedba — 2025 vs 2026 · isti calendar mieseci</div>
+      <div style="position:relative;height:260px"><canvas id="cmp-bar"></canvas></div>
+    </div>
+
+    <div class="section-title amber">Miesec po miesec · head to head</div>
+    <div class="card amber-card">
+      <div class="card-title">RUC po miesecu — 2025 (zeleno, lijevo) vs 2026 (ljubičasto, desno)</div>
+      <div id="cmp-rows"></div>
+    </div>
+
+    <div class="section-title amber">Owner usporedba</div>
+    <div class="card amber-card">
+      <div class="card-title">RUC po vlasniku — 2025 vs 2026</div>
+      <div style="position:relative;height:240px"><canvas id="cmp-owner"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE ROUNDABOUT ==================== -->
+<div id="prb" class="page">
+  <div class="header">
+    <div class="header-left">
+      <h1>Roundabout <span style="color:var(--rb-light)">Key Account</span></h1>
+      <p>Travel 2025 vs 2026 · Deep Dive Analytics</p>
+    </div>
+    <div class="header-right">
+      <div class="header-badge badge badge-cmp">★ 113 deals · Travel 2025 + 2026</div>
+    </div>
+  </div>
+  <div class="main">
+
+    <div class="section-title amber">2025 vs 2026 · Key Metrics</div>
+    <div class="two-col" style="margin-bottom:18px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="kpi hl-amber"><div class="kpi-label">RUC 2025 (final)</div><div class="kpi-value">52.007€</div><div class="kpi-sub">78 deala · završeno</div></div>
+        <div class="kpi"><div class="kpi-label">Deal Value 2025</div><div class="kpi-value">253.518€</div><div class="kpi-sub">44,9% portfolio value-a</div></div>
+        <div class="kpi"><div class="kpi-label">Avg RUC / deal</div><div class="kpi-value" style="color:#F5C870">667€</div><div class="kpi-sub">Avg Value: 3.250€</div></div>
+        <div class="kpi"><div class="kpi-label">Margin 2025</div><div class="kpi-value">20,5%</div><div class="kpi-sub">portfolio avg: 19,9%</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="kpi hl-purple"><div class="kpi-label">RUC 2026 (YTD)</div><div class="kpi-value">33.502€</div><div class="kpi-sub">35 deala · u tijeku</div></div>
+        <div class="kpi"><div class="kpi-label">Deal Value 2026</div><div class="kpi-value">246.779€</div><div class="kpi-sub" style="color:#5DCAA5">↑ +2,7% vs 2025 value</div></div>
+        <div class="kpi"><div class="kpi-label">Avg RUC / deal</div><div class="kpi-value" style="color:#B0AAEE">957€</div><div class="kpi-sub" style="color:#5DCAA5">↑ +43,5% vs 667€ (2025)</div></div>
+        <div class="kpi"><div class="kpi-label">Avg Value / deal</div><div class="kpi-value">7.051€</div><div class="kpi-sub" style="color:#5DCAA5">↑ +117% vs 3.250€ (2025)</div></div>
+      </div>
+    </div>
+
+    <div class="section-title amber">Kumulativni RUC · 2025 vs 2026</div>
+    <div class="card amber-card">
+      <div class="card-title">Kumulativni RUC — Travel 2025 (zlatno) vs Travel 2026 (ljubičasto) · po redoslijedu zatvaranja</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#E8A020"></div>Travel 2025</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#7F77DD"></div>Travel 2026 (YTD)</div>
+      </div>
+      <div style="position:relative;height:280px"><canvas id="rb-cmp-ytd"></canvas></div>
+    </div>
+
+    <div class="section-title amber">RUC po miesecu · head-to-head</div>
+    <div class="card amber-card">
+      <div class="card-title">RUC usporedba po kalendarskim miesecima — Roundabout 2025 vs 2026</div>
+      <div style="position:relative;height:220px"><canvas id="rb-cmp-bar"></canvas></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card amber-card">
+        <div class="card-title">Closed deals po miesecu · 2025 vs 2026</div>
+        <div style="position:relative;height:200px"><canvas id="rb-cmp-cnt"></canvas></div>
+      </div>
+    </div>
+
+    <div class="section-title amber">Travel 2025 · Detalji</div>
+    <div class="card amber-card">
+      <div class="card-title">Kumulativni RUC i Deal Value — Travel 2025</div>
+      <div style="position:relative;height:200px"><canvas id="rb-ytd"></canvas></div>
+    </div>
+    <div class="two-col">
+      <div class="card amber-card"><div class="card-title">RUC po Closed miesecu · 2025</div><div id="rb-ruc-bars"></div></div>
+      <div class="card amber-card"><div class="card-title">Deals Closed po miesecu · 2025</div><div id="rb-cnt-bars"></div></div>
+    </div>
+    <div class="card amber-card">
+      <div class="card-title">Created date · miesečni prirast i kumulativ · 2025</div>
+      <div style="position:relative;height:200px"><canvas id="rb-created"></canvas></div>
+    </div>
+    <div class="card amber-card">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Closed Month</th><th class="num">Deals</th><th class="num">RUC</th><th class="num">Deal Value</th><th class="num">YTD Deals</th><th class="num">YTD RUC</th><th class="num">YTD Value</th><th class="num">Margin</th></tr></thead>
+        <tbody id="rb-tbl"></tbody>
+      </table></div>
+    </div>
+
+    <div class="section-title amber">Travel 2026 · Detalji (YTD)</div>
+    <div class="card purple-card">
+      <div class="card-title">Kumulativni RUC i Deal Value — Travel 2026</div>
+      <div style="position:relative;height:200px"><canvas id="rb26-ytd"></canvas></div>
+    </div>
+    <div class="two-col">
+      <div class="card purple-card"><div class="card-title">RUC po Closed miesecu · 2026</div><div id="rb26-ruc-bars"></div></div>
+      <div class="card purple-card"><div class="card-title">Deals Closed po miesecu · 2026</div><div id="rb26-cnt-bars"></div></div>
+    </div>
+    <div class="card purple-card">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Closed Month</th><th class="num">Deals</th><th class="num">RUC</th><th class="num">Deal Value</th><th class="num">YTD Deals</th><th class="num">YTD RUC</th><th class="num">YTD Value</th><th class="num">Margin</th></tr></thead>
+        <tbody id="rb26-tbl"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Produkcija Report · Travel Year 2025 & 2026 · Updated: <span id="footer-date"></span> · RUC = Revenue bez PDV-a</div>
+
+<script>
+// Nav
+function showPage(id, tab) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  tab.classList.add('active');
+  if(id==='p26') tab.classList.add('y26');
+  if(id==='pcmp') tab.classList.add('cmp');
+}
+
+const now = new Date().toLocaleDateString('hr-HR',{day:'numeric',month:'long',year:'numeric'});
+['date-25','date-26','footer-date'].forEach(id=>{if(document.getElementById(id))document.getElementById(id).textContent=now;});
+
+function fmt(v){return v>=1000?(v/1000).toFixed(0)+'k€':v+'€'}
+function fmtFull(v){return Math.round(v).toLocaleString('hr-HR')+'€'}
+function chartDefaults(color){return {backgroundColor:'rgba(10,15,13,0.9)',borderColor:`rgba(${color},0.3)`,borderWidth:1};}
+
+// ===== DATA =====
+const m25 = [
+  {m:'Aug 24',cnt:1,val:7750,ruc:700,yr:2024},
+  {m:'Sep 24',cnt:1,val:14145,ruc:1532,yr:2024},
+  {m:'Oct 24',cnt:1,val:2680,ruc:800,yr:2024},
+  {m:'Nov 24',cnt:2,val:28940,ruc:3520,yr:2024},
+  {m:'Dec 24',cnt:3,val:15612,ruc:5247,yr:2024},
+  {m:'Jan 25',cnt:9,val:78326,ruc:10615,yr:2025},
+  {m:'Feb 25',cnt:13,val:43946,ruc:8138,yr:2025},
+  {m:'Mar 25',cnt:18,val:58794,ruc:12240,yr:2025},
+  {m:'Apr 25',cnt:29,val:57246,ruc:13126,yr:2025},
+  {m:'May 25',cnt:24,val:54455,ruc:11260,yr:2025},
+  {m:'Jun 25',cnt:34,val:59861,ruc:14859,yr:2025},
+  {m:'Jul 25',cnt:21,val:53796,ruc:10594,yr:2025},
+  {m:'Aug 25',cnt:24,val:38973,ruc:8653,yr:2025},
+  {m:'Sep 25',cnt:23,val:46903,ruc:9841,yr:2025},
+  {m:'Oct 25',cnt:2,val:3023,ruc:995,yr:2025},
+  {m:'Nov 25',cnt:2,val:220,ruc:72,yr:2025},
+];
+
+const m26 = [
+  {m:'Aug 25',cnt:1,val:49400,ruc:3000},
+  {m:'Oct 25',cnt:2,val:2676,ruc:1409},
+  {m:'Nov 25',cnt:6,val:11101,ruc:2369},
+  {m:'Dec 25',cnt:9,val:18238,ruc:4411},
+  {m:'Jan 26',cnt:11,val:94884,ruc:12891},
+  {m:'Feb 26',cnt:9,val:20185,ruc:4425},
+  {m:'Mar 26',cnt:25,val:35803,ruc:8555},
+  {m:'Apr 26',cnt:30,val:65102,ruc:11995},
+];
+
+const owners25 = [
+  {name:'Jura Zebec',cnt:92,val:143778,ruc:35595,col:'#534AB7'},
+  {name:'Nika Sikaček',cnt:82,val:134324,ruc:27246,col:'#D4537E'},
+  {name:'Igor A',cnt:18,val:137073,ruc:25067,col:'#1D9E75'},
+  {name:'Augustin Fabijanić',cnt:15,val:149495,ruc:24284,col:'#BA7517'},
+].sort((a,b)=>b.ruc-a.ruc);
+
+const owners26 = [
+  {name:'Nika Sikaček',cnt:47,val:83267,ruc:19403,col:'#D4537E'},
+  {name:'Igor A',cnt:13,val:106650,ruc:14387,col:'#1D9E75'},
+  {name:'Augustin Fabijanić',cnt:5,val:89220,ruc:9055,col:'#BA7517'},
+  {name:'Jura Zebec',cnt:28,val:18252,ruc:6210,col:'#534AB7'},
+].sort((a,b)=>b.ruc-a.ruc);
+
+const ag25 = [
+  {name:'Roundabout',val:253518,ruc:52007,cnt:78},
+  {name:'Grape Escapes',val:46725,ruc:7968,cnt:3},
+  {name:'B2C',val:27636,ruc:7454,cnt:13},
+  {name:'ZŠEM',val:29120,ruc:5924,cnt:4},
+  {name:'Nepoznato',val:16941,ruc:5483,cnt:23},
+  {name:'GoAndiamo!',val:24530,ruc:4400,cnt:2},
+  {name:'Grape Escapes Ltd.',val:15400,ruc:4130,cnt:2},
+  {name:'Kuoni Tumlare',val:9867,ruc:4086,cnt:1},
+  {name:'Bauwerk Group',val:15585,ruc:3894,cnt:4},
+  {name:'Taste Dalmatia DMC',val:16937,ruc:3796,cnt:33},
+].sort((a,b)=>b.ruc-a.ruc);
+
+const ag26 = [
+  {name:'Roundabout',val:246779,ruc:33502,cnt:35},
+  {name:'Nepoznato',val:25672,ruc:9296,cnt:15},
+  {name:'B2C',val:5870,ruc:2892,cnt:10},
+  {name:'Taste Dalmatia DMC',val:5290,ruc:1094,cnt:9},
+  {name:'Royal Croatian Tours',val:2327,ruc:741,cnt:12},
+  {name:'Grape Escapes Ltd.',val:2780,ruc:512,cnt:1},
+  {name:'Dinaric Adventures',val:1325,ruc:329,cnt:2},
+  {name:'ZŠEM',val:6122,ruc:320,cnt:1},
+].sort((a,b)=>b.ruc-a.ruc);
+
+const travel25 = [
+  {m:'Mar 25',cnt:3},{m:'Apr 25',cnt:13},{m:'May 25',cnt:32},
+  {m:'Jun 25',cnt:43},{m:'Jul 25',cnt:30},{m:'Aug 25',cnt:18},
+  {m:'Sep 25',cnt:48},{m:'Oct 25',cnt:13},{m:'Nov 25',cnt:5},{m:'Dec 25',cnt:2},
+];
+const travel26 = [
+  {m:'Mar 26',cnt:3},{m:'Apr 26',cnt:19},{m:'May 26',cnt:37},
+  {m:'Jun 26',cnt:14},{m:'Jul 26',cnt:8},{m:'Sep 26',cnt:8},{m:'Oct 26',cnt:3},
+];
+
+const rbClosed = [
+  {m:'Dec 24',cnt:2,val:5745,ruc:1161},
+  {m:'Jan 25',cnt:3,val:14035,ruc:2832},
+  {m:'Feb 25',cnt:7,val:32058,ruc:5804},
+  {m:'Mar 25',cnt:8,val:44006,ruc:8751},
+  {m:'Apr 25',cnt:7,val:21595,ruc:4767},
+  {m:'May 25',cnt:8,val:22882,ruc:4422},
+  {m:'Jun 25',cnt:16,val:49898,ruc:11726},
+  {m:'Jul 25',cnt:9,val:29295,ruc:6589},
+  {m:'Aug 25',cnt:8,val:12759,ruc:2114},
+  {m:'Sep 25',cnt:9,val:19590,ruc:3540},
+  {m:'Oct 25',cnt:1,val:1655,ruc:302},
+];
+const rbCreated = [
+  {m:'Dec 24',cnt:4},{m:'Jan 25',cnt:6},{m:'Feb 25',cnt:6},
+  {m:'Mar 25',cnt:5},{m:'Apr 25',cnt:8},{m:'May 25',cnt:9},
+  {m:'Jun 25',cnt:14},{m:'Jul 25',cnt:8},{m:'Aug 25',cnt:8},
+  {m:'Sep 25',cnt:9},{m:'Oct 25',cnt:1},
+];
+const created26 = [
+  {m:'Aug 25',cnt:2},{m:'Sep 25',cnt:1},{m:'Oct 25',cnt:4},
+  {m:'Nov 25',cnt:9},{m:'Dec 25',cnt:7},{m:'Jan 26',cnt:14},
+  {m:'Feb 26',cnt:8},{m:'Mar 26',cnt:24},{m:'Apr 26',cnt:24},
+];
+
+// ===== HELPERS =====
+function makeCum(arr){let cr=0,cv=0,cc=0;return arr.map(d=>{cr+=d.ruc;cv+=d.val;cc+=d.cnt;return{...d,cr:Math.round(cr),cv:Math.round(cv),cc}});}
+function makeBars(containerId, data, color, key='ruc'){
+  const max=Math.max(...data.map(d=>d[key]));
+  document.getElementById(containerId).innerHTML=data.map(d=>
+    `<div class="bar-row"><div class="bar-lbl">${d.m}</div><div class="bar-track"><div class="bar-fill" style="width:${(d[key]/max*100).toFixed(1)}%;background:${typeof color==='function'?color(d):color}"></div></div><div class="bar-val">${key==='cnt'?d[key]:fmt(d[key])}</div></div>`
+  ).join('');
+}
+function makeOwners(containerId, donutId, legId, owners, rucColor){
+  const max=owners[0].ruc;
+  document.getElementById(containerId).innerHTML=owners.map(o=>{
+    const init=o.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    return `<div class="owner-item">
+      <div class="owner-hd"><div class="avatar" style="background:${o.col}25;color:${o.col};border:1px solid ${o.col}40">${init}</div>
+      <span class="owner-name">${o.name}</span><span class="owner-cnt">${o.cnt} deals</span></div>
+      <div class="owner-bar" style="width:${(o.ruc/max*100).toFixed(1)}%;background:${o.col}"></div>
+      <div class="owner-stats">
+        <div class="stat"><span class="val" style="color:${rucColor}">${fmtFull(o.ruc)}</span> <span class="lbl">RUC</span></div>
+        <div class="stat"><span class="val" style="color:#85B7EB">${fmtFull(o.val)}</span> <span class="lbl">value</span></div>
+        <div class="stat"><span class="val" style="color:#888">${Math.round(o.ruc/o.val*100)}%</span> <span class="lbl">margin</span></div>
+      </div></div>`;
+  }).join('');
+  new Chart(document.getElementById(donutId),{type:'doughnut',data:{labels:owners.map(o=>o.name),datasets:[{data:owners.map(o=>o.ruc),backgroundColor:owners.map(o=>o.col),borderWidth:0,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw.toLocaleString('hr-HR')}€`}}}}});
+  document.getElementById(legId).innerHTML=owners.map(o=>`<div class="leg-item"><div class="leg-dot" style="background:${o.col}"></div>${o.name.split(' ')[0]}</div>`).join('');
+}
+function makeAgencies(containerId, agencies, rucColor, valColor, totalRuc){
+  const maxR=agencies[0].ruc, maxV=Math.max(...agencies.map(a=>a.val));
+  document.getElementById(containerId).innerHTML=agencies.map((a,i)=>{
+    const pct=(a.ruc/totalRuc*100).toFixed(1);
+    const pctColor=pct>20?'#F5C870':pct>5?rucColor:'#4a6b55';
+    return `<div class="ag-row">
+      <div class="ag-rank">${String(i+1).padStart(2,'0')}</div>
+      <div class="ag-name">${a.name} <span class="ag-cnt">${a.cnt}x</span></div>
+      <div class="ag-bars">
+        <div class="ag-track"><div class="ag-fill" style="width:${(a.ruc/maxR*100).toFixed(1)}%;background:${rucColor}"></div></div>
+        <div class="ag-track"><div class="ag-fill" style="width:${(a.val/maxV*100).toFixed(1)}%;background:${valColor}"></div></div>
+      </div>
+      <div class="ag-vals">
+        <div class="ag-v" style="color:${rucColor}">${fmt(a.ruc)}</div>
+        <div class="ag-v" style="color:${valColor}">${fmt(a.val)}</div>
+      </div>
+      <div class="ag-pct" style="color:${pctColor}">${pct}%</div>
+    </div>`;
+  }).join('');
+}
+function makeTable(tbodyId, cum, rucClass, yr2024check=false){
+  const tb=document.getElementById(tbodyId);
+  let shown=false;
+  cum.forEach(d=>{
+    if(yr2024check&&d.yr===2025&&!shown){tb.innerHTML+=`<tr class="divider div-green"><td colspan="8">── 2025 closed ──</td></tr>`;shown=true;}
+    tb.innerHTML+=`<tr${yr2024check&&d.yr===2024?' class="yr24"':''}>
+      <td><strong>${d.m}</strong></td><td class="num">${d.cnt}</td>
+      <td class="num ${rucClass}">${fmtFull(d.ruc)}</td><td class="num val-b">${fmtFull(d.val)}</td>
+      <td class="num">${d.cc}</td><td class="num ${rucClass}">${fmtFull(d.cr)}</td>
+      <td class="num val-b">${fmtFull(d.cv)}</td>
+      <td class="num" style="color:#888">${Math.round(d.ruc/d.val*100)}%</td>
+    </tr>`;
+  });
+}
+function lineChart(canvasId, labels, datasets, borderColorHex){
+  new Chart(document.getElementById(canvasId),{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,15,13,0.9)',borderColor:`rgba(${borderColorHex},0.3)`,borderWidth:1,callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.raw.toLocaleString('hr-HR')}€`}}},scales:{x:{ticks:{font:{size:10,family:'DM Mono'},color:'#4a6b55',maxRotation:45},grid:{color:'rgba(255,255,255,0.03)'},border:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v,font:{size:10,family:'DM Mono'},color:'#4a6b55'},grid:{color:'rgba(255,255,255,0.03)'},border:{color:'rgba(255,255,255,0.05)'}}}}});
+}
+
+// ===== BUILD 2025 =====
+const cum25 = makeCum(m25);
+const pc25 = m25.map(d=>d.yr===2024?'#4a6b55':'#1D9E75');
+lineChart('ytd25', m25.map(d=>d.m), [
+  {label:'Cumulative RUC',data:cum25.map(d=>d.cr),borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.06)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:pc25,fill:true,tension:0.4,segment:{borderColor:ctx=>m25[ctx.p0DataIndex]?.yr===2024?'#4a6b55':'#1D9E75'}},
+  {label:'Cumulative Value',data:cum25.map(d=>d.cv),borderColor:'rgba(55,138,221,0.5)',backgroundColor:'transparent',borderWidth:1.5,pointRadius:3,fill:false,tension:0.4,borderDash:[4,3]}
+], '29,158,117');
+makeBars('ruc25-bars', m25, d=>d.yr===2024?'#4a6b55':'#1D9E75');
+makeBars('cnt25-bars', m25, d=>d.yr===2024?'#3a3a6a':'#7F77DD', 'cnt');
+makeOwners('owner25-list','donut25','donut25-leg', owners25, '#5DCAA5');
+makeAgencies('ag25-list', ag25, '#5DCAA5', '#85B7EB', 112192);
+makeBars('travel25-bars', travel25, '#BA7517', 'cnt');
+makeTable('tbl25', cum25, 'ruc-g', true);
+
+// ===== BUILD 2026 =====
+const cum26 = makeCum(m26);
+lineChart('ytd26', m26.map(d=>d.m), [
+  {label:'Cumulative RUC',data:cum26.map(d=>d.cr),borderColor:'#7F77DD',backgroundColor:'rgba(127,119,221,0.07)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#7F77DD',fill:true,tension:0.4},
+  {label:'Cumulative Value',data:cum26.map(d=>d.cv),borderColor:'rgba(133,183,235,0.5)',backgroundColor:'transparent',borderWidth:1.5,pointRadius:3,fill:false,tension:0.4,borderDash:[4,3]}
+], '127,119,221');
+makeBars('ruc26-bars', m26, '#7F77DD');
+makeBars('cnt26-bars', m26, '#B0AAEE', 'cnt');
+makeOwners('owner26-list','donut26','donut26-leg', owners26, '#B0AAEE');
+makeAgencies('ag26-list', ag26, '#B0AAEE', '#85B7EB', 49055);
+makeBars('travel26-bars', travel26, '#7F77DD', 'cnt');
+makeTable('tbl26', cum26, 'ruc-p');
+
+// Created 26 chart
+let cc=0; const cr26cum=created26.map(d=>{cc+=d.cnt;return{...d,cum:cc}});
+new Chart(document.getElementById('created26'),{type:'bar',data:{labels:cr26cum.map(d=>d.m),datasets:[
+  {label:'Miesečno',data:cr26cum.map(d=>d.cnt),backgroundColor:'rgba(127,119,221,0.5)',borderColor:'#7F77DD',borderWidth:1,borderRadius:4,yAxisID:'y'},
+  {label:'Kumulativ',data:cr26cum.map(d=>d.cum),type:'line',borderColor:'#B0AAEE',backgroundColor:'transparent',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#B0AAEE',tension:0.4,yAxisID:'y1'}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,15,13,0.9)'}},scales:{x:{ticks:{font:{size:10,family:'DM Mono'},color:'#4a6b55',maxRotation:45},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{font:{size:10,family:'DM Mono'},color:'#4a6b55'},grid:{color:'rgba(255,255,255,0.03)'},title:{display:true,text:'Miesečno',color:'#4a6b55',font:{size:9}}},y1:{position:'right',ticks:{font:{size:10,family:'DM Mono'},color:'#B0AAEE'},grid:{display:false},title:{display:true,text:'Kumulativ',color:'#B0AAEE',font:{size:9}}}}}});
+
+// ===== BUILD COMPARISON =====
+// Use actual month labels from m26 (already includes Aug 25, Oct 25, Nov 25, Dec 25...)
+const cmpLabels = m26.map(d=>d.m);
+new Chart(document.getElementById('cmp-chart'),{type:'line',
+  data:{labels:cmpLabels,datasets:[
+    {label:'2025 Cum RUC (od Aug 24)',data:cum25.slice(0,m26.length).map(d=>d.cr),borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.05)',borderWidth:2.5,pointRadius:4,fill:true,tension:0.4},
+    {label:'2026 Cum RUC (od Aug 25)',data:cum26.map(d=>d.cr),borderColor:'#7F77DD',backgroundColor:'rgba(127,119,221,0.05)',borderWidth:2.5,pointRadius:4,fill:true,tension:0.4,borderDash:[6,3]}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,15,13,0.9)',callbacks:{
+      label:ctx=>`${ctx.dataset.label}: ${ctx.raw!=null?ctx.raw.toLocaleString('hr-HR')+'€':'—'}`,
+      afterBody:ctx=>{
+        const i=ctx[0].dataIndex;
+        const v25=cum25[i]?.cr, v26=cum26[i]?.cr;
+        if(!v25||!v26) return '';
+        const pct=((v26-v25)/v25*100).toFixed(1);
+        return `2026 vs 2025: ${pct>=0?'+':''}${pct}%`;
+      }
+    }}},
+    scales:{
+      x:{ticks:{font:{size:10,family:'DM Mono'},color:'#4a6b55',maxRotation:45},grid:{color:'rgba(255,255,255,0.03)'}},
+      y:{ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v,font:{size:10,family:'DM Mono'},color:'#4a6b55'},grid:{color:'rgba(255,255,255,0.03)'}}
+    }
+  }
+});
+
+// Bar comparison by calendar month
+const calMonths = ['Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr'];
+const ruc25cal = [700,1532,800,3520,5247,10615,8138,12240,13126];
+const ruc26cal = [3000,0,1409,2369,4411,12891,4425,8555,11995];
+new Chart(document.getElementById('cmp-bar'),{type:'bar',data:{labels:calMonths,datasets:[
+  {label:'2025',data:ruc25cal,backgroundColor:'rgba(29,158,117,0.6)',borderColor:'#1D9E75',borderWidth:1,borderRadius:4},
+  {label:'2026',data:ruc26cal,backgroundColor:'rgba(127,119,221,0.6)',borderColor:'#7F77DD',borderWidth:1,borderRadius:4}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,15,13,0.9)',callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.raw.toLocaleString('hr-HR')}€`}}},scales:{x:{ticks:{font:{size:10,family:'DM Mono'},color:'#4a6b55'},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v,font:{size:10,family:'DM Mono'},color:'#4a6b55'},grid:{color:'rgba(255,255,255,0.03)'}}}}});
+
+// Head to head rows
+const hhMonths = [
+  {m:'Aug',r25:700,r26:3000},{m:'Oct',r25:800,r26:1409},{m:'Nov',r25:3520,r26:2369},
+  {m:'Dec',r25:5247,r26:4411},{m:'Jan',r25:10615,r26:12891},{m:'Feb',r25:8138,r26:4425},
+  {m:'Mar',r25:12240,r26:8555},{m:'Apr',r25:13126,r26:11995},
+];
+const maxHH = Math.max(...hhMonths.map(d=>Math.max(d.r25,d.r26)));
+document.getElementById('cmp-rows').innerHTML = hhMonths.map(d=>{
+  const delta = d.r26-d.r25;
+  const pct = d.r25>0?((d.r26-d.r25)/d.r25*100).toFixed(0):null;
+  const deltaFmt = (delta>=0?'+':'')+Math.round(delta).toLocaleString('hr-HR')+'€';
+  const pctFmt = pct!==null?(delta>=0?'↑ +':'↓ ')+pct+'%':'—';
+  const deltaClass = delta>=0?'up':'down';
+  return `<div class="cmp-row">
+    <div class="cmp-bar-wrap left">
+      <span class="cmp-val" style="color:#5DCAA5">${fmt(d.r25)}</span>
+      <div class="cmp-track"><div class="cmp-fill-25" style="width:${(d.r25/maxHH*100).toFixed(1)}%"></div></div>
+    </div>
+    <div class="cmp-month">
+      <div style="font-family:'DM Mono',monospace;font-size:11px">${d.m}</div>
+      <div class="delta ${deltaClass}" style="margin-top:2px;font-size:10px">${deltaFmt}</div>
+      <div class="delta ${deltaClass}" style="font-size:11px;font-weight:600">${pctFmt}</div>
+    </div>
+    <div class="cmp-bar-wrap">
+      <div class="cmp-track"><div class="cmp-fill-26" style="width:${(d.r26/maxHH*100).toFixed(1)}%"></div></div>
+      <span class="cmp-val" style="color:#B0AAEE">${fmt(d.r26)}</span>
+    </div>
+  </div>`;
+}).join('');
+
+// Owner comparison
+new Chart(document.getElementById('cmp-owner'),{type:'bar',data:{labels:['Jura Zebec','Nika Sikaček','Igor A','Augustin Fabijanić'],datasets:[
+  {label:'2025 RUC',data:[35595,27246,25067,24284],backgroundColor:'rgba(29,158,117,0.6)',borderColor:'#1D9E75',borderWidth:1,borderRadius:4},
+  {label:'2026 RUC',data:[6210,19403,14387,9055],backgroundColor:'rgba(127,119,221,0.6)',borderColor:'#7F77DD',borderWidth:1,borderRadius:4}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,15,13,0.9)',callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.raw.toLocaleString('hr-HR')}€`}}},scales:{x:{ticks:{font:{size:10,family:'DM Mono'},color:'#4a6b55'},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v,font:{size:10,family:'DM Mono'},color:'#4a6b55'},grid:{color:'rgba(255,255,255,0.03)'}}}}});
+
+// ===== ROUNDABOUT DATA =====
+const rbClosed26 = [
+  {m:'Aug 25',cnt:1,val:49400,ruc:3000},
+  {m:'Nov 25',cnt:3,val:10315,ruc:2043},
+  {m:'Dec 25',cnt:2,val:16590,ruc:3823},
+  {m:'Jan 26',cnt:6,val:69819,ruc:9288},
+  {m:'Feb 26',cnt:5,val:17225,ruc:2855},
+  {m:'Mar 26',cnt:8,val:26530,ruc:4956},
+  {m:'Apr 26',cnt:10,val:56900,ruc:7537},
+];
+const rbCreated26 = [
+  {m:'Aug 25',cnt:1},{m:'Oct 25',cnt:2},{m:'Nov 25',cnt:6},
+  {m:'Jan 26',cnt:7},{m:'Feb 26',cnt:4},{m:'Mar 26',cnt:10},{m:'Apr 26',cnt:5},
+];
+
+// ===== ROUNDABOUT CHARTS =====
+const rbCum = makeCum(rbClosed);
+const rbCum26 = makeCum(rbClosed26);
+
+// Cumulative comparison chart
+const maxLen = Math.max(rbCum.length, rbCum26.length);
+new Chart(document.getElementById('rb-cmp-ytd'),{type:'line',
+  data:{labels:Array.from({length:maxLen},(_,i)=>`M${i+1}`),datasets:[
+    {label:'Travel 2025 Cum RUC',data:rbCum.map(d=>d.cr),borderColor:'#E8A020',backgroundColor:'rgba(232,160,32,0.07)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#E8A020',fill:true,tension:0.4},
+    {label:'Travel 2026 Cum RUC',data:[...rbCum26.map(d=>d.cr),...Array(Math.max(0,rbCum.length-rbCum26.length)).fill(null)],borderColor:'#7F77DD',backgroundColor:'rgba(127,119,221,0.07)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#7F77DD',fill:true,tension:0.4,borderDash:[6,3]}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,15,13,0.9)',callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.raw!=null?ctx.raw.toLocaleString('hr-HR')+'€':'—'}`}}},
+    scales:{x:{ticks:{font:{size:10,family:'DM Mono'},color:'#6b5a20'},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v,font:{size:10,family:'DM Mono'},color:'#6b5a20'},grid:{color:'rgba(255,255,255,0.03)'}}}}
+});
+
+// Head to head bar — same calendar months
+const rbHhMonths = ['Aug','Nov','Dec','Jan','Feb','Mar','Apr'];
+const rbRuc25hh = [1161,0,0,2832,5804,8751,4767]; // by calendar month where comparable
+const rbRuc26hh = [3000,2043,3823,9288,2855,4956,7537];
+new Chart(document.getElementById('rb-cmp-bar'),{type:'bar',
+  data:{labels:rbHhMonths,datasets:[
+    {label:'Travel 2025',data:rbRuc25hh,backgroundColor:'rgba(232,160,32,0.6)',borderColor:'#E8A020',borderWidth:1,borderRadius:4},
+    {label:'Travel 2026',data:rbRuc26hh,backgroundColor:'rgba(127,119,221,0.6)',borderColor:'#7F77DD',borderWidth:1,borderRadius:4}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,15,13,0.9)',callbacks:{
+      afterBody: ctx => {
+        const i = ctx[0].dataIndex;
+        const v25 = rbRuc25hh[i], v26 = rbRuc26hh[i];
+        if(v25===0||v26===0) return '';
+        const pct = ((v26-v25)/v25*100).toFixed(1);
+        const sign = pct>=0?'↑ +':'↓ ';
+        return `${sign}${pct}% vs 2025`;
+      },
+      label:ctx=>`${ctx.dataset.label}: ${ctx.raw.toLocaleString('hr-HR')}€`
+    }}},
+    scales:{x:{ticks:{font:{size:10,family:'DM Mono'},color:'#6b5a20'},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v,font:{size:10,family:'DM Mono'},color:'#6b5a20'},grid:{color:'rgba(255,255,255,0.03)'}}}}
+});
+
+// Closed deals comparison
+const rbCnt25hh = [2,0,0,3,7,8,7];
+const rbCnt26hh = [1,3,2,6,5,8,10];
+new Chart(document.getElementById('rb-cmp-cnt'),{type:'bar',
+  data:{labels:rbHhMonths,datasets:[
+    {label:'Travel 2025',data:rbCnt25hh,backgroundColor:'rgba(232,160,32,0.6)',borderColor:'#E8A020',borderWidth:1,borderRadius:4},
+    {label:'Travel 2026',data:rbCnt26hh,backgroundColor:'rgba(127,119,221,0.6)',borderColor:'#7F77DD',borderWidth:1,borderRadius:4}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,15,13,0.9)'}},
+    scales:{x:{ticks:{font:{size:10,family:'DM Mono'},color:'#6b5a20'},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{font:{size:10,family:'DM Mono'},color:'#6b5a20'},grid:{color:'rgba(255,255,255,0.03)'}}}}
+});
+
+// 2025 YTD chart
+lineChart('rb-ytd', rbClosed.map(d=>d.m), [
+  {label:'Cumulative RUC',data:rbCum.map(d=>d.cr),borderColor:'#E8A020',backgroundColor:'rgba(232,160,32,0.07)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#E8A020',fill:true,tension:0.4},
+  {label:'Cumulative Value',data:rbCum.map(d=>d.cv),borderColor:'rgba(133,183,235,0.5)',backgroundColor:'transparent',borderWidth:1.5,pointRadius:3,fill:false,tension:0.4,borderDash:[4,3]}
+], '232,160,32');
+makeBars('rb-ruc-bars', rbClosed, '#E8A020');
+makeBars('rb-cnt-bars', rbClosed, '#F5C870', 'cnt');
+makeTable('rb-tbl', rbCum, 'ruc-g');
+
+// 2025 created chart
+let rcc=0; const rbCreatedCum=rbCreated.map(d=>{rcc+=d.cnt;return{...d,cum:rcc}});
+new Chart(document.getElementById('rb-created'),{type:'bar',data:{labels:rbCreatedCum.map(d=>d.m),datasets:[
+  {label:'Miesečno',data:rbCreatedCum.map(d=>d.cnt),backgroundColor:'rgba(232,160,32,0.4)',borderColor:'#E8A020',borderWidth:1,borderRadius:4,yAxisID:'y'},
+  {label:'Kumulativ',data:rbCreatedCum.map(d=>d.cum),type:'line',borderColor:'#F5C870',backgroundColor:'transparent',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#F5C870',tension:0.4,yAxisID:'y1'}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10,family:'DM Mono'},color:'#6b5a20',maxRotation:45},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{font:{size:10,family:'DM Mono'},color:'#6b5a20'},grid:{color:'rgba(255,255,255,0.03)'}},y1:{position:'right',ticks:{font:{size:10,family:'DM Mono'},color:'#E8A020'},grid:{display:false}}}}});
+
+// 2026 charts
+lineChart('rb26-ytd', rbClosed26.map(d=>d.m), [
+  {label:'Cumulative RUC',data:rbCum26.map(d=>d.cr),borderColor:'#7F77DD',backgroundColor:'rgba(127,119,221,0.07)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#7F77DD',fill:true,tension:0.4},
+  {label:'Cumulative Value',data:rbCum26.map(d=>d.cv),borderColor:'rgba(133,183,235,0.5)',backgroundColor:'transparent',borderWidth:1.5,pointRadius:3,fill:false,tension:0.4,borderDash:[4,3]}
+], '127,119,221');
+makeBars('rb26-ruc-bars', rbClosed26, '#7F77DD');
+makeBars('rb26-cnt-bars', rbClosed26, '#B0AAEE', 'cnt');
+makeTable('rb26-tbl', rbCum26, 'ruc-p');
+</script>
+</body>
+</html>
